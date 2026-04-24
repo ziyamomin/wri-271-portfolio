@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opening the Black Box — Ziya Momin</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #fafaf9;
+  --text: #1a1a18;
+  --muted: #6b6b67;
+  --border: #e2e2de;
+  --accent: #2a5c3f;
+  --serif: 'Lora', Georgia, serif;
+  --mono: 'Geist Mono', monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  height: 44px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-left { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
+.nav-right { display: flex; gap: 28px; list-style: none; }
+.nav-right a { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; transition: color 0.15s; }
+.nav-right a:hover { color: var(--text); }
+
+/* LAYOUT */
+main { max-width: 720px; margin: 0 auto; padding: 120px 40px 100px; }
+
+/* SECTIONS */
+section { margin-bottom: 80px; }
+
+.label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 24px;
+  display: block;
+}
+
+hr { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+
+/* HERO */
+.hero { padding-top: 20px; margin-bottom: 80px; }
+.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--text);
+  margin-bottom: 28px;
+  letter-spacing: -0.02em;
+}
+.hero-title em { font-style: italic; color: var(--accent); }
+.hero-subtitle {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+  max-width: 520px;
+  margin-bottom: 40px;
+}
+.hero-meta {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0;
+  border: 1px solid var(--border);
+  width: fit-content;
+}
+.meta-item {
+  padding: 14px 20px;
+  border-right: 1px solid var(--border);
+}
+.meta-item:last-child { border-right: none; }
+.meta-item .k { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px; }
+.meta-item .v { font-size: 13px; color: var(--text); }
+
+/* QUESTION */
+.big-q {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--text);
+  margin-bottom: 24px;
+  padding-left: 20px;
+  border-left: 2px solid var(--accent);
+}
+.body-text {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.body-text strong { color: var(--text); font-weight: 400; }
+
+.sub-qs { margin-top: 32px; border: 1px solid var(--border); }
+.sub-q {
+  display: grid; grid-template-columns: 40px 1fr;
+  border-bottom: 1px solid var(--border);
+}
+.sub-q:last-child { border-bottom: none; }
+.sq-n {
+  border-right: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: var(--muted);
+  padding: 14px 0;
+}
+.sq-body { padding: 14px 16px; font-size: 13px; line-height: 1.7; color: var(--muted); }
+.sq-body strong { color: var(--text); font-weight: 400; }
+
+/* ARTICLES */
+.article {
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 16px; align-items: start;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
+  transition: opacity 0.15s;
+}
+.article:first-child { border-top: 1px solid var(--border); }
+.article:hover { opacity: 0.7; }
+.art-n { font-size: 10px; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+.art-title {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 8px;
+  line-height: 1.35;
+}
+.art-desc { font-size: 12px; line-height: 1.7; color: var(--muted); max-width: 540px; }
+.art-arrow { font-size: 12px; color: var(--muted); padding-top: 2px; flex-shrink: 0; }
+
+/* FINDINGS */
+.finding { padding: 24px 0; border-bottom: 1px solid var(--border); }
+.finding:first-child { border-top: 1px solid var(--border); }
+.finding-head {
+  display: flex; align-items: baseline; gap: 12px;
+  margin-bottom: 10px;
+}
+.finding-num { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; }
+.finding-title { font-family: var(--serif); font-size: 1rem; font-weight: 400; color: var(--text); }
+.finding-body { font-size: 13px; line-height: 1.75; color: var(--muted); padding-left: 32px; }
+.finding-body strong { color: var(--text); font-weight: 400; }
+
+/* TIMELINE */
+.tl-item { padding: 0 0 36px 20px; border-left: 1px solid var(--border); position: relative; }
+.tl-item:last-child { padding-bottom: 0; border-left-color: transparent; }
+.tl-item::before {
+  content: '';
+  position: absolute; left: -4px; top: 5px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+}
+.tl-phase { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.tl-title { font-family: var(--serif); font-size: 1rem; font-weight: 400; color: var(--text); margin-bottom: 10px; }
+.tl-body { font-size: 13px; line-height: 1.75; color: var(--muted); }
+.tl-body strong { color: var(--text); font-weight: 400; }
+.tl-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.tl-tag { font-size: 10px; letter-spacing: 0.05em; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 2px; }
+
+/* CHALLENGES */
+.challenge { padding: 20px 0; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 160px 1fr; gap: 24px; }
+.challenge:first-child { border-top: 1px solid var(--border); }
+.ch-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-top: 1px; }
+.ch-body { font-size: 13px; line-height: 1.75; color: var(--muted); }
+.ch-body strong { color: var(--text); font-weight: 400; }
+
+/* REFLECTION */
+.pullquote {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  color: var(--text);
+  line-height: 1.55;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 32px 0;
+}
+
+.horizon { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 32px; }
+.h-item { }
+.h-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.h-title { font-family: var(--serif); font-size: 0.95rem; font-weight: 400; color: var(--text); margin-bottom: 8px; }
+.h-text { font-size: 12px; line-height: 1.7; color: var(--muted); }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 720px; margin: 0 auto;
+}
+.footer-left { font-size: 12px; color: var(--muted); }
+.footer-right a { font-size: 11px; letter-spacing: 0.05em; color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: 1px; transition: color 0.15s, border-color 0.15s; }
+.footer-right a:hover { color: var(--text); border-color: var(--text); }
+
+@media (max-width: 600px) {
+  main { padding: 100px 24px 80px; }
+  nav { padding: 0 24px; }
+  .nav-right { gap: 16px; }
+  .hero-meta { grid-template-columns: 1fr 1fr; }
+  .meta-item:nth-child(2) { border-right: none; }
+  .challenge { grid-template-columns: 1fr; gap: 6px; }
+  .horizon { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 16px; align-items: flex-start; padding: 32px 24px; }
+}
+
+/* TOOLTIPS */
+.term {
+  border-bottom: 1px dashed var(--accent);
+  color: var(--accent);
+  cursor: default;
+  white-space: nowrap;
+}
+#tooltip {
+  position: fixed;
+  z-index: 999;
+  max-width: 260px;
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.6;
+  font-weight: 300;
+  padding: 10px 13px;
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  letter-spacing: 0.01em;
+}
+#tooltip.visible { opacity: 1; }
+#tooltip .tip-term {
+  display: block;
+  font-weight: 400;
+  color: #a8c8b4;
+  margin-bottom: 5px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-left">Ziya Momin — Spring 2026</span>
+  <ul class="nav-right">
+    <li><a href="#question">Question</a></li>
+    <li><a href="#articles">Articles</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#reflection">Reflection</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <span class="label">The Curious Scientist · Sophomore Research Seminar · Spring 2026 Payoff</span>
+    <h1 class="hero-title">Opening the<br><em>Black Box</em></h1>
+    <p class="hero-subtitle">Learning about <span class="term" data-def="mechanistic interpretability">mechanistic interpretability</span>, the science of reverse-engineering what happens inside large language models, and whether that understanding can make AI safer.</p>
+  </div>
+
+  <hr>
+
+  <!-- RESEARCH QUESTION -->
+  <section id="question">
+    <span class="label">§ 01 — Research Question</span>
+    <p class="big-q">How can we understand the inner mechanisms of transformer-based language models and could that understanding help align AI systems with human values?</p>
+    <p class="body-text">This question matters because AI models like large language models are becoming increasingly more powerful but fundamentally opaque as model complexity grows. When we deploy these systems in the real world, we often have no idea how they arrive at their decisions. If we don't know how a model reasons, it's nearly impossible to trust it or ensure it behaves as we intend.</p>
+    <p class="body-text">Mechanistic interpretability addresses this problem directly by reverse-engineering the <span class="term" data-def="circuit">circuits</span> and features inside neural networks. The goal of the field is to understand why models behave the way they do. This understanding has practical implications for AI safety. If we can identify the specific neurons or subnetworks that cause undesirable outputs or encode harmful biases, we might be able to intervene directly and steer models toward safer behavior.</p>
+    <p class="body-text">To make this big question tractable, I broke it down into three smaller sub-questions that guided my work.</p>
+
+    <div class="sub-qs">
+      <div class="sub-q">
+        <div class="sq-n">Q1</div>
+        <div class="sq-body"><strong>Techniques:</strong> What concrete techniques can identify which features or circuits in a transformer are responsible for specific behaviors? This drives exploration of current interpretability methods like <span class="term" data-def="activation patching">activation patching</span> and circuit analysis.</div>
+      </div>
+      <div class="sub-q">
+        <div class="sq-n">Q2</div>
+        <div class="sq-body"><strong>Limits at scale:</strong> What are the limits of mechanistic interpretability as models scale? This means grappling with challenges like <span class="term" data-def="polysemanticity">polysemanticity</span> (where one neuron encodes multiple concepts) making interpretation messy at the level of individual neurons.</div>
+      </div>
+      <div class="sub-q">
+        <div class="sq-n">Q3</div>
+        <div class="sq-body"><strong>Practical application:</strong> How might insights from mechanistic interpretability be applied to make AI systems safer in practice?</div>
+      </div>
+    </div>
+
+    <p class="body-text" style="margin-top:24px">My work this year mostly focused on Q1 and Q2. Q1 was where I did most of the hands-on work, including building the transformer and working through dense papers. Q2 came out of that. Once I read about <span class="term" data-def="superposition">superposition</span> and polysemanticity, the main question became what breaks as you try to scale interpretability. The two are closely tied since you can't really think about the limits of a method until you understand how it actually works.</p>
+    <p class="body-text">Q3 (the safety side) is what got me interested in the first place, and it's still where I want to take my research in the future. I started with the concern that we're deploying AI systems in important settings without good ways to check what they're doing internally. However, I realized pretty quickly that I couldn't say anything meaningful about Q3 without first doing the groundwork from Q1 and Q2. Most of this year was about building that foundation. Q3 is what I want to focus on next.</p>
+  </section>
+
+  <hr>
+
+  <!-- ARTICLES -->
+  <section id="articles">
+    <span class="label">§ 02 — Published Articles</span>
+
+    <p class="body-text" style="margin-bottom: 32px">I chose to document this project through public articles on Medium because I wanted to address the gap that a lot of mechanistic interpretability content is either too technical, assuming familiarity with existing MI techniques, or too oversimplified to the point where you can't actually do anything with it. I wrote the articles accessible enough to be readable without prior background, but still technically rigorous enough to be useful.</p>
+
+    <a class="article" href="https://medium.com/@ziyamomin/learning-mechanistic-interpretability-7eb47a391698" target="_blank">
+      <div>
+        <p class="art-n">01 · Entry point · Nov 2025</p>
+        <p class="art-title">Learning Mechanistic Interpretability</p>
+        <p class="art-desc">My first article starts from a problem I'd run into building products with LLMs, which is that they break in ways you can't predict or debug. A feature could work perfectly in testing, then fail in production. I would adjust the prompt and fix one problem but end up creating another. The standard approach of testing inputs and outputs, checking for bad behavior, and hoping nothing breaks is reactive. Without understanding the internal reasoning of LLMs, you can't predict how a model will behave in novel situations or guarantee it won't develop unexpected failure modes.</p>
+        <p class="art-desc" style="margin-top:10px">The article explains the goals of MI, which include identifying specific <span class="term" data-def="circuit">circuits</span> (groups of neurons that work together to perform particular computations), understanding what features different layers represent, tracing how information flows through the network, and explaining why particular activations lead to specific outputs. I cover early findings from landmark papers, including <span class="term" data-def="induction head">induction heads</span>, polysemantic neurons, <span class="term" data-def="grokking">grokking</span>, factual associations in <span class="term" data-def="MLP">MLP</span> layers, to show what concrete mechanistic discovery looks like. I also lay out the questions I'm working toward: whether MI can help create benchmarks that test what actually matters, whether we can verify models are reasoning the way we think they are, and when understanding internal mechanisms actually helps versus just giving a more detailed view of the same problems.</p>
+      </div>
+      <span class="art-arrow">↗</span>
+    </a>
+
+    <a class="article" href="https://medium.com/@ziyamomin/building-intuition-for-how-transformers-use-linear-algebra-without-a-math-background-7c6812b2f037" target="_blank">
+      <div>
+        <p class="art-n">02 · Mathematical foundations · Nov 2025</p>
+        <p class="art-title">Building Intuition for How Transformers Use Linear Algebra (Without a Math Background)</p>
+        <p class="art-desc">This article is essentially a more polished version of my notes from working through Anthropic's "Mathematical Framework for Transformer Circuits," organized for someone building this foundation from scratch. It starts by separating what a transformer is from an LLM, then builds up the core pieces (vectors, matrices, <span class="term" data-def="dot product">dot products</span>, <span class="term" data-def="softmax">softmax</span>) in a way that connects directly to what the model is doing. From there, I walk through how information actually moves through the model via the <span class="term" data-def="residual stream">residual stream</span>, attention, and MLPs, including a full numeric example of attention so you can see every step.</p>
+        <p class="art-desc" style="margin-top:10px">The second half shifts its focus to mechanisms. I go through how depth changes behavior (from bigrams to actual algorithms), how <span class="term" data-def="induction head">induction heads</span> work, and how concepts like paths, subspaces, and virtual weights let you trace computations end to end. My goal is to show the structured operations that these models are performing from a high level, so we can reason about the concepts mentioned in future articles and better understand research papers.</p>
+      </div>
+      <span class="art-arrow">↗</span>
+    </a>
+
+    <a class="article" href="https://medium.com/@ziyamomin/building-a-gpt-style-transformer-from-scratch-7fe8af0f70d6" target="_blank">
+      <div>
+        <p class="art-n">03 · Technical implementation · Recent</p>
+        <p class="art-title">Building a GPT-Style Transformer from Scratch</p>
+        <p class="art-desc">I wrote this article after implementing a minimal GPT-style model in PyTorch and using it to understand what each part is doing in practice. It starts with the basic transformer setup (decoder-only, next-token prediction) and walks through how data flows through embeddings, positional encodings, stacked blocks, and <span class="term" data-def="logits">logits</span>. Then it breaks down the core pieces, like attention, causal masking, residual connections, and <span class="term" data-def="layer normalization">layer norm</span>, but always tied to how they show up in code and tensor shapes.</p>
+        <p class="art-desc" style="margin-top:10px">The main part of the article is the implementation. I go component by component (attention, <span class="term" data-def="MLP">MLP</span>, full block, full model), explain what each line is doing, and track shapes so you can see how everything fits together. There's also a small training loop on a toy dataset so you can see the model actually learn and generate text. The point of this article is to make the architecture concrete, which I thought was a good transition from the more high-level overview I wrote on the math behind transformers. My goal is that by the end of this article, readers can end up with a working model and a clear sense of how the pieces interact during both training and inference.</p>
+      </div>
+      <span class="art-arrow">↗</span>
+    </a>
+
+    <a class="article" href="https://medium.com/@ziyamomin/the-papers-behind-ai-interpretability-269e98120fd2" target="_blank">
+      <div>
+        <p class="art-n">04 · Literature survey · Recent</p>
+        <p class="art-title">The Papers Behind AI Interpretability</p>
+        <p class="art-desc">This article is me trying to map out how interpretability got to where it is by going through the key papers that changed how people think about understanding neural networks, organized into a progression. It starts with the early approach using <span class="term" data-def="probing">probes</span> and the realization that decoding information from a model isn't the same as showing the model uses it. This leads into the shift away from neurons as the unit of analysis once <span class="term" data-def="polysemanticity">polysemanticity</span> becomes clear, and toward thinking in terms of features in activation space.</p>
+        <p class="art-desc" style="margin-top:10px">From there, the article moves into circuits as the right level of abstraction. I go through how researchers started identifying small subnetworks that implement specific computations, and how the transformer circuits framework made this precise by breaking everything down through the <span class="term" data-def="residual stream">residual stream</span> and <span class="term" data-def="QK circuit">QK</span>/<span class="term" data-def="OV circuit">OV</span> decomposition. The second half focuses on concrete mechanisms. I cover how MLPs act like key-value memory, how induction heads implement in-context pattern copying, and how methods like <span class="term" data-def="causal tracing">causal tracing</span> (ROME) and the <span class="term" data-def="IOI">IOI</span> circuit show what a full mechanistic explanation looks like when you actually validate it with interventions.</p>
+        <p class="art-desc" style="margin-top:10px">The point of the article is to provide a literature review of landmark papers and acknowledge that, while we can now reverse-engineer specific behaviors, we still don't have a full picture of how all these pieces compose into the model as a whole.</p>
+      </div>
+      <span class="art-arrow">↗</span>
+    </a>
+
+    <a class="article" href="https://medium.com/@ziyamomin/where-mechanistic-interpretability-stands-in-2026-3a077b6fd6dc" target="_blank">
+      <div>
+        <p class="art-n">05 · Field synthesis · Recent</p>
+        <p class="art-title">Where Mechanistic Interpretability Stands in 2026</p>
+        <p class="art-desc">In this article, I focus on taking a step back and figuring out where mechanistic interpretability is right now. It starts by framing what the field is aiming for and what's changed recently. There's been a shift from one-off discoveries toward more systematic methods, better evaluation, and actual alignment use cases, which is very promising. I go through recent work on automated circuit discovery, feature-level circuits, neuron explanation, and formal verification, which all point toward making interpretability less manual and more reliable.</p>
+        <p class="art-desc" style="margin-top:10px">Then, I organize the space into categories. Instead of treating every method separately, I group them into things like feature discovery, circuit extraction, causal intervention, representation-level analysis, and automated pipelines. My goal is to show how these approaches fit together. I also focus on evaluation, since that's become a big part of the field. Ideas like <span class="term" data-def="faithfulness">faithfulness</span>, minimality, and completeness are now the standard for judging whether an explanation actually means anything.</p>
+        <p class="art-desc" style="margin-top:10px">The last part discusses gaps in the field. Currently, we can find <span class="term" data-def="circuit">circuits</span> and sometimes edit them, and we also have early automation, but scaling this to real models and real behaviors is still unsolved. We don't have strong benchmarks and don't understand how all these circuits interact at scale.</p>
+      </div>
+      <span class="art-arrow">↗</span>
+    </a>
+
+  </section>
+
+
+  <hr>
+
+  <!-- RESEARCH PROCESS -->
+  <section id="process">
+    <span class="label">§ 03 — Research Process</span>
+
+    <div class="tl-item" style="margin-top: 8px;">
+      <p class="tl-phase">Phase 01 · Fall semester · Orientation</p>
+      <p class="tl-title">Entering the field through literature</p>
+      <p class="tl-body">My project began with broad interests in governing AI and AI fairness. In the process of narrowing down my research interests, I discovered <a href="https://www.neelnanda.io/mechanistic-interpretability/getting-started" target="_blank" style="color: var(--accent); border-bottom: 1px solid var(--border);">Neel Nanda's "How to Become a Mechanistic Interpretability Researcher" guide</a>, which provided a clear structure of starting with foundational math concepts, studying small <span class="term" data-def="circuit">circuits</span>, and then scaling up. Using the source-mapping approach we learned in class, I worked through key papers and started to see both the current capabilities of the field and how many important questions remain open. This process made it clear that mechanistic interpretability is still very early but has a lot of potential. From then on, I decided to focus my research in this area.</p>
+      <div class="tl-tags">
+        <span class="tl-tag">Source mapping</span>
+        <span class="tl-tag">Neel Nanda's roadmap</span>
+        <span class="tl-tag">Literature survey</span>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <p class="tl-phase">Phase 02 · Early spring · Foundation</p>
+      <p class="tl-title">Slowing down to build a stronger base</p>
+      <p class="tl-body">My initial timeline loosely based on Neel Nanda's roadmap ended up being too optimistic. I went in thinking I could follow the path pretty directly, and I tried to jump almost immediately into building my own transformer and reading interpretability papers alongside it. However once I actually started, it became clear I didn't have the foundation to do that yet.
+Weeks 8–9 turned into a full reset where I paused everything else and focused on linear algebra, specifically vectors, matrices, singular value decomposition, and eigendecomposition, and how those map onto transformer computations.
+During weeks 8-9, I focused on building my linear algebra foundations, specifically vectors, matrices, singular value decomposition, and eigendecomposition, and how those map onto transformer computations.
+Going through 3Blue1Brown's Essence of Linear Algebra helped me build intuition first, which made a big difference when I returned to the "Mathematical Framework for Transformer Circuits" paper. After taking notes on that paper and forming them into a long form blog post, I could actually understand what more complex papers and how the pieces fit together, which made the rest of the project much more grounded.</p>
+      <div class="tl-tags">
+        <span class="tl-tag">Linear algebra</span>
+        <span class="tl-tag">SVD & eigenvectors</span>
+        <span class="tl-tag">Plan revision</span>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <p class="tl-phase">Phase 03 · Mid-spring · Implementation</p>
+      <p class="tl-title">Building a transformer from scratch</p>
+      <p class="tl-body">With the math foundation in place, I built a minimal GPT-style decoder-only transformer in PyTorch from scratch. I implemented token and positional embeddings, causal self-attention with masking, <span class="term" data-def="MLP">MLP</span> blocks with GELU activation, <span class="term" data-def="layer normalization">layer normalization</span>, and residual connections by hand and annotated each piece so I actually understood what it was doing rather than just copying patterns. I tracked tensor shapes throughout to make sure the data flow made sense at every step. The model included a small training loop on a character-level training set and a generation function, so i could watch it actually learn and produce text. Although the transformer I built was very simple, it made the architecture concrete enough that I could reason about what each component contributed and what breaks without it and also write a blog post to hopefully teach someone else!</p>
+      <div class="tl-tags">
+        <span class="tl-tag">PyTorch implementation</span>
+        <span class="tl-tag">Causal self-attention</span>
+        <span class="tl-tag">Residual connections</span>
+        <span class="tl-tag">Character-level training</span>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <p class="tl-phase">Phase 04 · Late spring · Synthesis</p>
+      <p class="tl-title">Taking the temperature in 2026</p>
+      <p class="tl-body">The final article pushed me to move beyond individual papers and actually understand the state of the field end-to-end, which was more difficult than I expected. What stood out from that process was how much progress has been made technically, but also how many core questions are still unresolved, especially around scaling, evaluation, and even basic definitions like what a "feature" actually is.</p>
+      <p class="tl-body" style="margin-top:10px">While writing, I realized my earlier understanding of the field was shaped by cleaner narratives from early work — the idea that we could identify <span class="term" data-def="circuit">circuits</span>, piece them together, and eventually build a fully interpretable map of a model. The sources I read for this article challenged that. The way methods are categorized, the focus on evaluation criteria like <span class="term" data-def="faithfulness">faithfulness</span> and completeness, and the sheer number of open problems all point to a field that is far less unified and far more uncertain than it first appears.</p>
+      <p class="tl-body" style="margin-top:10px">Although I didn't explicitly mention it in my Medium article, Neel Nanda's update that "the most ambitious vision of mechanistic interpretability I once dreamed of is probably dead" became the inspiration for the article, as it directly reflects what I was seeing across the literature. The issue is that the original vision of fully reverse-engineering large models into clean, modular pieces doesn't scale the way people hoped.</p>
+      <p class="tl-body" style="margin-top:10px">We have methods that can recover circuits in small models, automated approaches like <span class="term" data-def="ACDC">ACDC</span>, feature-level work using <span class="term" data-def="sparse autoencoder">sparse autoencoders</span>, and even early steps toward formal guarantees, but all of these rely on approximations, don't scale cleanly to frontier models, or depend on assumptions like linear features, which aren't fully justified.</p>
+      <p class="tl-body" style="margin-top:10px">To me, Nanda's quote doesn't feel like a negative conclusion. The field is shifting from aiming for complete, clean explanations to working with partial, approximate, and context-dependent ones, and that shift is what makes mechanistic interpretability more credible. Instead of assuming that we can fully understand these systems, the field is now trying to define what it actually means to understand them in a rigorous way, and what kinds of understanding are realistically achievable.</p>
+      <div class="tl-tags">
+        <span class="tl-tag">Field synthesis</span>
+        <span class="tl-tag">Open problems paper</span>
+        <span class="tl-tag">SAE literature</span>
+      </div>
+    </div>
+
+    <div style="margin-top: 40px;">
+      <span class="label">Challenges</span>
+      <div class="challenge">
+        <span class="ch-label">Scope & depth</span>
+        <p class="ch-body">One of the main challenges throughout this project was managing scope and depth. <span class="term" data-def="mechanistic interpretability">Mechanistic interpretability</span> sits at the intersection of deep learning, linear algebra, and something closer to circuit analysis. Every paper opened up multiple new directions, especially since the field is so young. Early on, I was trying to follow all of them at once, but this approach didn't work as I kept understanding things at a surface level without really grasping the mechanics. Over time, I realized I had to prioritize depth over breadth. Focusing on understanding one transformer architecture and the core ideas behind it in detail ended up being much more valuable than sampling many techniques superficially.</p>
+      </div>
+      <div class="challenge">
+        <span class="ch-label">Field novelty</span>
+        <p class="ch-body">The novelty of the field made this harder since there aren't many resources online for people who are technical but don't know MI concepts. Most of the learning comes directly from research papers, blog posts, and preprints, which means the material is both incomplete and sometimes inconsistent. Some directions that look promising might not hold up, and there isn't always a clear signal of what is "foundational" versus what is experimental. At the same time, that's also what makes the field interesting — you're learning alongside the research community as ideas are still being developed rather than studying something that's already been fully established.</p>
+      </div>
+      <div class="challenge">
+        <span class="ch-label">Scope management</span>
+        <p class="ch-body">My initial plan included doing hands-on experiments with <span class="term" data-def="sparse autoencoder">sparse autoencoders</span>, attempting a <span class="term" data-def="ROME">ROME</span> replication, and even reaching out to labs like POLARIS at Princeton. In reality, I wasn't ready for most of that yet. I was still struggling to understand the underlying methods and assumptions behind these techniques, so trying to implement them would have been premature. This forced a shift in priorities — instead of pushing forward with applications, I focused on building a stronger technical foundation by understanding how transformers work, how representations are structured, and how interpretability methods actually operate.</p>
+      </div>
+      <div class="challenge">
+        <span class="ch-label">Q3 deferred</span>
+        <p class="ch-body">This also meant that my original Q3 focus on AI safety and governance — and where mechanistic interpretability fits into that — remained largely unexplored. I started the project wanting to answer questions about how MI could be used for alignment, monitoring, or controlling model behavior, but I realized I couldn't meaningfully engage with those questions without first understanding the technical details of the field. Right now, I'm still at the stage of learning the methods themselves.</p>
+      </div>
+      <div class="challenge">
+        <span class="ch-label">Overall</span>
+        <p class="ch-body">These challenges reshaped the project. Instead of trying to do everything at once, the portfolio reflects a more honest progression of building foundations first and recognizing the limits of what I could take on and what remains for future work.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- REFLECTION -->
+  <section id="reflection">
+    <span class="label">§ 04 — Reflection & Next Steps</span>
+
+    <p class="body-text">I came into this project with the frustration that I'd built several products with LLMs and watched them fail in ways I couldn't explain or fix, or even predict. When you're building on top of an existing model, you can't fix the underlying issue, and most of the time don't even fully know what it is. This recurring experience is what made mechanistic interpretability feel especially relevant and promising, if it can do what it claims. It felt directly connected to what I've run into, and personally important to me as an aspiring software engineer who wants to build user-facing applications using AI models.</p>
+
+    <p class="body-text">I didn't anticipate going in how much the project would become a lesson in what understanding actually requires. One of the first things I learned from the papers I read is that high <span class="term" data-def="probing">probe</span> accuracy, being able to decode a concept from a model's activations, doesn't mean the model is using that concept causally. A feature can be linearly decodable without playing any role in the model's actual computation. This distinction between decodability and causality is what separates mechanistic interpretability from other ways of understanding LLMs. It also reshaped how I approached the project, because a mechanistic account requires intervention, meaning you have to modify a component and then confirm that the output actually changes.</p>
+
+    <p class="body-text">Building the transformer from scratch was one of the most exciting parts, as it gave me an understanding that I couldn't have gotten from reading or watching tutorials alone, and also help me put the ideas from my linear algebra article into motion.</p>
+
+    <p class="body-text">The 2026 synthesis article helped me understand the progress the field has made, and the most ambitious version of its goals may be out of reach simultaneously.</p>
+
+    <p class="body-text">I ended up prioritizing building a strong foundation, even though it slowed down my overall progress. When I realized my linear algebra wasn't strong enough, I paused and spent over a week fixing it before continuing, which stretched my timeline multiple times and meant I didn't get to the SAE experiments and activation patching I had planned. It also meant I wasn't able to fully answer my third question on AI safety. Focusing on the foundation was the right call because without it, I wouldn't be able to properly understand papers or say anything meaningful about safety. Now I have a much stronger base, and I'm in a better position to come back to that question in more depth, especially for future work like my junior paper or senior thesis.</p>
+
+
+    <div class="horizon">
+      <div class="h-item">
+        <p class="h-label">Next step</p>
+        <p class="h-title">Activation patching experiments</p>
+        <p class="h-text">The next step is to run activation patching experiments. I will compare two inputs that produce different outputs and trace where the behavior starts to diverge. Using TransformerLens, I will swap activations layer by layer to isolate which attention heads or MLP layers are responsible. From there, I will narrow it down to specific components within those layers. I will validate the results by checking that patching those components consistently changes the output in the expected way. I will also build attention heatmaps and activation difference plots to make the results easier to see and interpret.</p>
+      </div>
+      <div class="h-item">
+        <p class="h-label">Summer goal</p>
+        <p class="h-title">Sparse autoencoder replication</p>
+        <p class="h-text">My summer goal is to replicate a sparse autoencoder. I will train a small SAE on activation vectors from my transformer, following the Towards Monosemanticity setup. I will start with a manageable layer and dataset to keep training stable, then tune sparsity and dictionary size to get meaningful features. I will inspect the learned features by looking at top activating inputs and checking if they correspond to consistent patterns. I will also compare the results to neuron-level analysis to see what additional structure the SAE is capturing.</p>
+      </div>
+      <div class="h-item">
+        <p class="h-label">Longer horizon</p>
+        <p class="h-title">Connecting MI to safety</p>
+        <p class="h-text">Longer term, I want to connect mechanistic interpretability back to the safety question that motivated this project. I will focus on what MI can realistically provide, like verifying whether specific behaviors come from identifiable circuits, detecting when models rely on unintended mechanisms, or enabling targeted edits. At the same time, I want to be clear about its limits, especially around scaling and incomplete coverage. This is something I want to develop further into a research direction for a junior paper or senior thesis.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-left">
+    <p>Ziya Momin · The Curious Scientist · Spring 2026</p>
+    <p style="margin-top:4px;font-size:11px;color:#9a9a96">Princeton Writing Program · Sophomore Research Seminar</p>
+  </div>
+  <div class="footer-right">
+    <a href="https://medium.com/@ziyamomin" target="_blank">Read on Medium ↗</a>
+  </div>
+</footer>
+
+<div id="tooltip"><span class="tip-term"></span><span class="tip-body"></span></div>
+
+<script>
+const defs = {
+  "mechanistic interpretability": "Reverse-engineering neural networks to understand how they compute specific outputs — not just what they produce, but the internal mechanisms behind it.",
+  "residual stream": "The shared vector for each token that every layer reads from and writes back to. Because contributions are additive, each component's effect can be studied in relative isolation.",
+  "attention head": "A module that computes how much each token should attend to every other token, then blends information accordingly. Each head learns to focus on different relationships.",
+  "induction head": "A two-layer circuit that implements pattern continuation: when a token appears again, find its previous occurrence and predict what followed it. A core mechanism behind in-context learning.",
+  "sparse autoencoder": "A model trained to reconstruct neural network activations using a much larger, sparse dictionary — decomposing polysemantic neurons into more interpretable individual features.",
+  "polysemanticity": "When a single neuron responds to multiple unrelated concepts simultaneously, because networks pack more features than they have neurons (superposition).",
+  "superposition": "Neural networks represent more features than they have neurons by overlapping them in the same space. Makes individual neuron analysis misleading.",
+  "activation patching": "A causal intervention: replace internal activations from one input with those from another, then observe which swaps change the output. Localizes where a computation happens.",
+  "circuit": "A subnetwork of neurons and attention heads that collectively implement a specific computation — like identifying indirect objects or copying patterns.",
+  "QK circuit": "The query-key part of an attention head, which determines which tokens attend to which other tokens.",
+  "OV circuit": "The output-value part of an attention head, which determines what information flows once a token is attended to.",
+  "MLP": "Multi-layer perceptron. The feed-forward sublayer in each transformer block. Operates on each token independently — functions as key-value memory storing factual knowledge.",
+  "softmax": "Converts a list of scores into probabilities that sum to 1. Exponentiation makes it selective: high scores dominate while low scores fade.",
+  "SVD": "Singular value decomposition. Breaks a matrix into three parts that reveal which input directions it most strongly amplifies — useful for understanding what a weight matrix does.",
+  "probing": "Training a simple classifier on frozen model activations to decode a concept. Shows information is present, but not whether the model causally uses it.",
+  "causal tracing": "Running two forward passes — one clean, one corrupted — then restoring activations one position at a time to find where a fact or behavior is localized.",
+  "ROME": "Rank-One Model Editing. Localizes factual associations to specific MLP neurons via causal tracing, then edits them with targeted weight updates.",
+  "grokking": "When a model suddenly generalizes after prolonged training, seemingly out of nowhere — mechanistic analysis shows this involves distinct phases of circuit formation and cleanup.",
+  "IOI": "Indirect Object Identification. A circuit in GPT-2 small that correctly completes 'John gave a drink to ___' by tracking which name is repeated and suppressing it.",
+  "ACDC": "Automated Circuit Discovery. Represents a transformer as a computational graph and searches for the minimal subgraph that preserves a behavior — recovered the IOI circuit using 68 of ~32,000 edges.",
+  "faithfulness": "Evaluation criterion: can the identified circuit reproduce the model's behavior on its own, without the rest of the network?",
+  "SAE": "Sparse Autoencoder. Trained on model activations to decompose them into a large, sparse dictionary of interpretable features.",
+  "logits": "Raw unnormalized scores output by the model for each possible next token, before softmax converts them to probabilities.",
+  "layer normalization": "Normalizes activations before each sublayer to keep values well-scaled, stabilizing training in deep networks.",
+  "dot product": "Multiplies corresponding entries of two vectors and sums them. Geometrically: measures how much two vectors point in the same direction.",
+  "transformer": "A neural network architecture built on self-attention, allowing each token to incorporate information from any other token in the sequence. The architecture behind all modern LLMs.",
+};
+
+const tip = document.getElementById('tooltip');
+const tipTerm = tip.querySelector('.tip-term');
+const tipBody = tip.querySelector('.tip-body');
+let fadeTimeout;
+
+document.querySelectorAll('.term').forEach(el => {
+  el.addEventListener('mouseenter', e => {
+    const key = el.dataset.def;
+    const def = defs[key];
+    if (!def) return;
+    tipTerm.textContent = key;
+    tipBody.textContent = def;
+    clearTimeout(fadeTimeout);
+    tip.classList.add('visible');
+    positionTip(e);
+  });
+  el.addEventListener('mousemove', positionTip);
+  el.addEventListener('mouseleave', () => {
+    fadeTimeout = setTimeout(() => tip.classList.remove('visible'), 80);
+  });
+});
+
+function positionTip(e) {
+  const pad = 14;
+  const tw = tip.offsetWidth;
+  const th = tip.offsetHeight;
+  let x = e.clientX + pad;
+  let y = e.clientY + pad;
+  if (x + tw > window.innerWidth - 8) x = e.clientX - tw - pad;
+  if (y + th > window.innerHeight - 8) y = e.clientY - th - pad;
+  tip.style.left = x + 'px';
+  tip.style.top  = y + 'px';
+}
+</script>
+
+</body>
+</html>
